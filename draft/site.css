@@ -1065,3 +1065,27 @@ h2.sec-label { font-weight: 600; }
 .way-tag { background: transparent; color: #5a6b6d; padding: 0; letter-spacing: 0.2em; }
 .way.way-teal .way-tag { color: #c3dbd8; background: transparent; }
 .way-wide { border-top: 4px solid var(--teal); }
+
+/* Tech I use page */
+.tools-hero h1 { font-size: clamp(36px, 4.2vw, 60px); }
+.tools-hero p + p { margin-top: 18px; }
+.tools-pick { background: var(--white); padding: 96px 0 0; }
+.tools-pick-head { display: flex; flex-direction: column; justify-content: space-between; align-self: stretch; gap: 32px; }
+.tools-pick-card { background: var(--sage); color: var(--ink); padding: 56px; display: grid; grid-template-columns: 0.8fr 1.2fr; gap: 56px; align-items: start; }
+.tools-pick-card h2 { font-family: var(--serif); font-weight: 400; font-size: clamp(28px, 2.8vw, 40px); line-height: 1.15; letter-spacing: -0.02em; color: var(--teal); text-wrap: balance; }
+.tools-pick-card h2 em { font-style: italic; color: var(--teal); background: linear-gradient(180deg, transparent 80%, var(--gold) 80% 87%, transparent 87%); padding: 0 0.05em; }
+.tools-pick-body p { font-size: 16px; color: var(--ink); }
+.tools-pick-body p + p { margin-top: 14px; }
+.tools-pick-body .btn { margin-top: 28px; }
+.tools-pick-head h2 sup { font-size: 0.45em; vertical-align: super; margin-left: 2px; }
+.tools-pick-logo { display: block; width: 160px; height: auto; }
+.tools-list { background: var(--white); padding: 80px 0 96px; }
+.tools-embed { min-height: 480px; }
+@media (max-width: 960px) {
+  .tools-pick-card { grid-template-columns: 1fr; gap: 24px; padding: 40px 32px; }
+}
+@media (max-width: 600px) {
+  .tools-list { padding: 64px 0; }
+  .tools-pick { padding-top: 64px; }
+  .tools-pick-card { padding: 40px 24px; }
+}

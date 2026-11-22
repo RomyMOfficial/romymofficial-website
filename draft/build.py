@@ -8,7 +8,7 @@ PREFIX = os.environ.get("ASSET_PREFIX", "../")   # '../' while the draft sits in
 NOINDEX = os.environ.get("NOINDEX", "1") == "1"
 LIVE = os.environ.get("LIVE", "0") == "1"          # LIVE=1: write to the site root with clean URLs
 OUT = os.path.dirname(ROOT) if LIVE else ROOT
-LIVE_PAGES = ["index.html", "scale-ready-os.html", "case-studies.html", "case-study-waca.html", "case-study-swoop-baby.html"]
+LIVE_PAGES = ["index.html", "scale-ready-os.html", "case-studies.html", "case-study-waca.html", "case-study-swoop-baby.html", "tools.html"]
 CLEAN = {"index.html": "/", "Privacy.html": "/privacy", "Terms.html": "/terms", "AIDataHandling.html": "/ai-data-handling"}
 def clean_links(html):
     import re
@@ -45,6 +45,8 @@ PAGE_META = {
                           "Case studies from Romy Mueller's work with coaching and education businesses: platform migrations, automation, tracking and checkout changes, with the numbers."),
     "case-study-waca.html": ("Case study: Socially Sands / WACA | Romy Mueller",
                              "Rebuilding the systems behind a growing coaching business: platform migrations, automated recurring work, trustworthy tracking and a better checkout."),
+    "tools.html": ("Tech I Recommend | Romy Mueller",
+                   "The tech I recommend after testing platforms and tools across client businesses: Kit, Teachery, Airtable, n8n, BlockBuilder and more, with current deals and perks."),
     "case-study-swoop-baby.html": ("Case study: Swoop Baby | Romy Mueller",
                                    "Building the systems to support a growing service business: a rebuilt client journey, client tracking in one place and automated onboarding and follow-ups."),
 }
@@ -79,6 +81,10 @@ def jsonld(fn, title, desc, canon):
         graph.append({"@type": "CollectionPage", "@id": canon + "#collection", "url": canon, "name": title,
                       "hasPart": [{"@type": "Article", "url": SITE + "case-study-waca", "headline": CASE_STUDIES["case-study-waca.html"][0]},
                                   {"@type": "Article", "url": SITE + "case-study-swoop-baby", "headline": CASE_STUDIES["case-study-swoop-baby.html"][0]}]})
+    if fn == "tools.html":
+        graph.append({"@type": "BreadcrumbList", "itemListElement": [
+            {"@type": "ListItem", "position": 1, "name": "Home", "item": SITE},
+            {"@type": "ListItem", "position": 2, "name": "Tech I Recommend", "item": canon}]})
     if fn == "scale-ready-os.html":
         graph.append({"@type": "Course", "@id": canon + "#course", "name": "Scale Ready OS", "description": desc, "url": canon,
                       "provider": {"@id": SITE + "#organization"}, "inLanguage": "en-AU",
@@ -138,7 +144,7 @@ def nav(fn):
         <ul class="sub"><li><a href="case-study-waca.html">Socially Sands / WACA</a></li><li><a href="case-study-swoop-baby.html">Swoop Baby</a></li></ul>
       </li>
       {a("scale-ready-os.html", "Scale Ready OS")}
-      <li><a href="index.html#about">About</a></li>
+      {a("tools.html", "Tech")}
       <li><a class="btn btn-primary" href="{DISCOVERY}" target="_blank" rel="noopener">Book a discovery call</a></li>
     </ul>
   </div>
@@ -159,10 +165,10 @@ FOOTER = f'''
         </div>
       </div>
       <nav class="foot-links" aria-label="Footer">
-        <a class="foot-link" href="index.html#about">About</a>
         <a class="foot-link" href="index.html#ways">Work with me</a>
         <a class="foot-link" href="case-studies.html">Case Studies</a>
         <a class="foot-link" href="scale-ready-os.html">Scale Ready OS</a>
+        <a class="foot-link" href="tools.html">Tech I recommend</a>
         <a class="foot-link" href="{LOGIN}" target="_blank" rel="noopener">Log in <span aria-hidden="true">&rarr;</span></a>
         <a class="foot-link" href="mailto:hello@romymofficial.com">Contact</a>
       </nav>
