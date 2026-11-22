@@ -33,21 +33,21 @@ STRATEGY = "https://tidycal.com/3zkp0x3/strategy-call-30-min"
 LOGIN = "https://login.romymofficial.com/"
 
 PAGE_META = {
-    "index.html": ("Romy Mueller | Business Strategist & Operations Partner",
+    "index.html": ("Fractional COO for Coaching Businesses | Romy Mueller",
                    "Business strategist and operations partner for 6- and 7-figure coaching businesses. I overhaul operations, streamline tech and build the systems for growth."),
     "private-work.html": ("Private Strategy & Implementation | Romy Mueller",
                           "For established coaching and education businesses that want experienced strategic input and someone who can do the work."),
     "strategy-call.html": ("Strategy Call | Romy Mueller",
                            "Got a business decision you'd like another perspective on? A focused strategy session with my recommendation and practical next steps."),
-    "scale-ready-os.html": ("Scale Ready OS | Romy Mueller",
+    "scale-ready-os.html": ("Scale Ready OS: 12-Week Systems Program for Coaches | Romy Mueller",
                             "A 12-week group programme for coaches and consultants who want to build a better way to run their business. Next intake 1 December 2026."),
-    "case-studies.html": ("Case Studies | Romy Mueller",
+    "case-studies.html": ("Coaching Business Systems Case Studies | Romy Mueller",
                           "Case studies from Romy Mueller's work with coaching and education businesses: platform migrations, automation, tracking and checkout changes, with the numbers."),
-    "case-study-waca.html": ("Case study: Socially Sands / WACA | Romy Mueller",
+    "case-study-waca.html": ("Online Course Business Migration Case Study | Romy Mueller",
                              "Rebuilding the systems behind a growing coaching business: platform migrations, automated recurring work, trustworthy tracking and a better checkout."),
-    "tools.html": ("Tech I Recommend | Romy Mueller",
-                   "The tech I recommend after testing platforms and tools across client businesses: Kit, Teachery, Airtable, n8n, BlockBuilder and more, with current deals and perks."),
-    "case-study-swoop-baby.html": ("Case study: Swoop Baby | Romy Mueller",
+    "tools.html": ("Tech Stack for Coaching Businesses | Romy Mueller",
+                   "The tech I recommend for coaching businesses after testing platforms and tools in client builds: Kit, Teachery, Airtable, n8n, BlockBuilder and more, with current deals and perks."),
+    "case-study-swoop-baby.html": ("Client Onboarding Automation Case Study: Baby Sleep Consultancy",
                                    "Building the systems to support a growing service business: a rebuilt client journey, client tracking in one place and automated onboarding and follow-ups."),
 }
 
