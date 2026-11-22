@@ -40,8 +40,8 @@ PAGE_META = {
                           "For established coaching and education businesses that want experienced strategic input and someone who can do the work."),
     "strategy-call.html": ("Strategy Call | Romy Mueller",
                            "Got a business decision you'd like another perspective on? A focused strategy session with my recommendation and practical next steps."),
-    "scale-ready-os.html": ("Scale Ready OS: 12-Week Systems Program for Coaches | Romy Mueller",
-                            "A 12-week group programme for coaches and consultants who want to build a better way to run their business. Next intake 1 December 2026."),
+    "scale-ready-os.html": ("Scale Ready OS: 12-Week Implementation Cohort for Coaches | Romy Mueller",
+                            "A live 12-week done-with-you implementation cohort for coaches and creators to set up your business for more clients and more sales. Enrolment opens 7 December 2026."),
     "case-studies.html": ("Coaching Business Systems Case Studies | Romy Mueller",
                           "Case studies from Romy Mueller's work with coaching and education businesses: platform migrations, automation, tracking and checkout changes, with the numbers."),
     "case-study-waca.html": ("Online Course Business Migration Case Study | Romy Mueller",
@@ -89,7 +89,7 @@ def jsonld(fn, title, desc, canon):
     if fn == "scale-ready-os.html":
         graph.append({"@type": "Course", "@id": canon + "#course", "name": "Scale Ready OS", "description": desc, "url": canon,
                       "provider": {"@id": SITE + "#organization"}, "inLanguage": "en-AU",
-                      "hasCourseInstance": {"@type": "CourseInstance", "courseMode": "online", "startDate": "2026-12-01", "courseWorkload": "PT2H"}})
+                      "hasCourseInstance": {"@type": "CourseInstance", "courseMode": "online", "startDate": "2027-01", "courseWorkload": "PT2H"}})
     return '<script type="application/ld+json">' + json.dumps({"@context": "https://schema.org", "@graph": graph}, ensure_ascii=False) + '</script>'
 
 def head(fn, title=None, desc=None, canon=None, ld=None, og_type="website", extra_meta=""):

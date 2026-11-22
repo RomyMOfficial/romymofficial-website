@@ -18,19 +18,6 @@
     });
   }
 
-  // Waitlist form (Kit form 9611831)
-  var form = document.getElementById('wl-form');
-  if (form) {
-    form.addEventListener('submit', function (e) {
-      e.preventDefault();
-      var data = new FormData(form);
-      fetch(form.action, { method: 'POST', body: data, mode: 'no-cors' }).catch(function () {});
-      var box = document.getElementById('waitlist');
-      box.innerHTML = '<div class="wl-label">You’re on the list</div>' +
-        '<p class="wl-note"><span class="nw">You’ll hear from</span> me when enrolment opens for the 1 December <span class="nw">2026 intake.</span></p>';
-    });
-  }
-
   // FAQ accordion
   var faqs = document.querySelectorAll('.faq-btn');
   faqs.forEach(function (btn) {
@@ -96,4 +83,27 @@
     });
   }, { rootMargin: '0px 0px -8% 0px' });
   list.forEach(function (el) { io.observe(el); });
+})();
+
+// Scale Ready OS waitlist forms (Kit form 9611831) and mobile CTA
+(function () {
+  document.querySelectorAll('.sr-form').forEach(function (f) {
+    f.addEventListener('submit', function (e) {
+      e.preventDefault();
+      if (!false) { fetch(f.action, { method: 'POST', body: new FormData(f), mode: 'no-cors' }).catch(function () {}); }
+      f.hidden = true; f.nextElementSibling.hidden = false;
+    });
+  });
+  var bar = document.getElementById('srSticky'), hero = document.getElementById('waitlist'), close = document.getElementById('waitlist-form');
+  if (bar && hero && close && 'IntersectionObserver' in window) {
+    var seen = { hero: true, close: false };
+    new IntersectionObserver(function (es) {
+      es.forEach(function (en) { seen[en.target === hero ? 'hero' : 'close'] = en.isIntersecting; });
+      bar.hidden = seen.hero || seen.close;
+    }).observe(hero);
+    new IntersectionObserver(function (es) {
+      es.forEach(function (en) { seen.close = en.isIntersecting; });
+      bar.hidden = seen.hero || seen.close;
+    }).observe(close);
+  }
 })();
