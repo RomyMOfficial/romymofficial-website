@@ -103,3 +103,9 @@
   from = "/scale-ready-os"
   to = "/scale-ready-os.html"
   status = 200
+
+[[redirects]]
+  from = "/blog"
+  to = "/blog/index.html"
+  status = 200
+  force = true

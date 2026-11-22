@@ -9,19 +9,20 @@ NOINDEX = os.environ.get("NOINDEX", "1") == "1"
 LIVE = os.environ.get("LIVE", "0") == "1"          # LIVE=1: write to the site root with clean URLs
 OUT = os.path.dirname(ROOT) if LIVE else ROOT
 LIVE_PAGES = ["index.html", "scale-ready-os.html", "case-studies.html", "case-study-waca.html", "case-study-swoop-baby.html", "tools.html"]
-CLEAN = {"index.html": "/", "Privacy.html": "/privacy", "Terms.html": "/terms", "AIDataHandling.html": "/ai-data-handling"}
+CLEAN = {"blog/index.html": "/blog", "index.html": "/", "Privacy.html": "/privacy", "Terms.html": "/terms", "AIDataHandling.html": "/ai-data-handling"}
 def clean_links(html):
     import re
     def fix(m):
         href = m.group(1)
         if href.startswith(("http", "mailto", "#")): return m.group(0)
         path, _, frag = href.partition("#")
-        path = path.replace("../", "").replace("{PREFIX}", "")
+        path = re.sub(r"^(\.\./)+", "", path).replace("{PREFIX}", "")
         if path.startswith("assets/"): return 'href="/' + path + '"'
         if path in CLEAN: path = CLEAN[path]
         elif path.endswith(".html"): path = "/" + path[:-5]
         return 'href="' + path + ("#" + frag if frag else "") + '"'
     html = re.sub(r'href="([^"]*)"', fix, html)
+    html = re.sub(r'src="(\.\./)+assets/', 'src="/assets/', html)
     html = html.replace('src="../assets/', 'src="/assets/').replace('src="site.js', 'src="/site.js').replace('href="/site.css', 'href="/site.css')
     return html
 SITE = "https://romymofficial.com/"
@@ -91,9 +92,10 @@ def jsonld(fn, title, desc, canon):
                       "hasCourseInstance": {"@type": "CourseInstance", "courseMode": "online", "startDate": "2026-12-01", "courseWorkload": "PT2H"}})
     return '<script type="application/ld+json">' + json.dumps({"@context": "https://schema.org", "@graph": graph}, ensure_ascii=False) + '</script>'
 
-def head(fn):
-    title, desc = PAGE_META[fn]
-    canon = SITE if fn == "index.html" else SITE + fn.replace(".html", "")
+def head(fn, title=None, desc=None, canon=None, ld=None, og_type="website", extra_meta=""):
+    if title is None: title, desc = PAGE_META[fn]
+    if canon is None: canon = SITE if fn == "index.html" else SITE + fn.replace(".html", "")
+    if ld is None: ld = jsonld(fn, title, desc, canon)
     robots = '<meta name="robots" content="noindex">\n' if NOINDEX else ""
     return f'''<!DOCTYPE html>
 <html lang="en-AU">
@@ -108,15 +110,15 @@ def head(fn):
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{title}</title>
 <meta name="description" content="{desc}">
-{robots}<meta property="og:type" content="website">
-<meta property="og:url" content="{canon}">
+{robots}<meta property="og:type" content="{og_type}">
+{extra_meta + chr(10) if extra_meta else ""}<meta property="og:url" content="{canon}">
 <meta property="og:title" content="{title}">
 <meta property="og:description" content="{desc}">
 <meta property="og:image" content="{SITE}assets/og-image.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <link rel="canonical" href="{canon}">
-{jsonld(fn, title, desc, canon)}
+{ld}
 <link rel="preconnect" href="https://www.googletagmanager.com">
 <link rel="icon" type="image/png" href="{PREFIX}assets/favicon.png">
 <link rel="apple-touch-icon" href="{PREFIX}assets/favicon.png">
@@ -127,6 +129,30 @@ def head(fn):
 </head>
 <body>
 '''
+
+POSTS_DIR = os.environ.get("POSTS_DIR", os.path.join(ROOT, "posts"))
+def load_posts():
+    import glob, markdown
+    posts = []
+    for path in sorted(glob.glob(os.path.join(POSTS_DIR, "*.md"))):
+        raw = open(path).read()
+        m = re.match(r"^---\s*\n(.*?)\n---\s*\n(.*)$", raw, re.S)
+        if not m: sys.exit("no frontmatter: " + path)
+        meta = {}
+        for line in m.group(1).splitlines():
+            if ":" not in line: continue
+            k, v = line.split(":", 1); v = v.strip()
+            if v.startswith("[") and v.endswith("]"): v = [t.strip().strip('"\'') for t in v[1:-1].split(",") if t.strip()]
+            else: v = v.strip('"\'')
+            meta[k.strip()] = v
+        for k in ("title", "meta_description", "slug", "date", "excerpt"):
+            if not meta.get(k): sys.exit(f"{path}: missing {k}")
+        body = re.sub(r"^\s*# .*\n", "", m.group(2), count=1)   # the H1 comes from the title
+        meta["html"] = markdown.markdown(body, extensions=["tables", "sane_lists"])
+        meta.setdefault("updated", meta["date"])
+        posts.append(meta)
+    return sorted(posts, key=lambda p: p["date"], reverse=True)
+POSTS = load_posts()
 
 def nav(fn):
     def a(href, label):
@@ -145,12 +171,13 @@ def nav(fn):
       </li>
       {a("scale-ready-os.html", "Scale Ready OS")}
       {a("tools.html", "Tech")}
-      <li><a class="btn btn-primary" href="{DISCOVERY}" target="_blank" rel="noopener">Book a discovery call</a></li>
+{('      <li><a href="blog/index.html"' + (' aria-current="page"' if fn.startswith("blog/") else '') + '>Blog</a></li>' + chr(10)) if POSTS else ''}      <li><a class="btn btn-primary" href="{DISCOVERY}" target="_blank" rel="noopener">Book a discovery call</a></li>
     </ul>
   </div>
 </header>
 '''
 
+BLOG_FOOT = '        <a class="foot-link" href="blog/index.html">Blog</a>\n' if POSTS else ''
 FOOTER = f'''
 <footer class="footer">
   <div class="wrap">
@@ -169,7 +196,7 @@ FOOTER = f'''
         <a class="foot-link" href="case-studies.html">Case Studies</a>
         <a class="foot-link" href="scale-ready-os.html">Scale Ready OS</a>
         <a class="foot-link" href="tools.html">Tech I recommend</a>
-        <a class="foot-link" href="{LOGIN}" target="_blank" rel="noopener">Log in <span aria-hidden="true">&rarr;</span></a>
+{BLOG_FOOT}        <a class="foot-link" href="{LOGIN}" target="_blank" rel="noopener">Log in <span aria-hidden="true">&rarr;</span></a>
         <a class="foot-link" href="mailto:hello@romymofficial.com">Contact</a>
       </nav>
     </div>
@@ -184,6 +211,94 @@ FOOTER = f'''
 </html>
 '''
 
+BLOG_TITLE = "Blog: Operations & Systems for Coaching Businesses | Romy Mueller"
+BLOG_DESC = "Operations, systems, tech and automation for coaching businesses: what to fix first, which platforms to use and how to stop everything running through you."
+def nice_date(d):
+    import datetime
+    return datetime.date.fromisoformat(d).strftime("%-d %B %Y")
+
+def blog_pages():
+    """Yield (relative path, html) for the blog index and every post."""
+    import json
+    blog_url = SITE + "blog"
+    website = {"@type": "WebSite", "@id": SITE + "#website", "url": SITE, "name": "Romy Mueller", "publisher": {"@id": SITE + "#organization"}}
+    def ld(graph): return '<script type="application/ld+json">' + json.dumps({"@context": "https://schema.org", "@graph": [ORG] + graph}, ensure_ascii=False) + '</script>'
+    cards = "\n".join(f'''    <article class="blog-card">
+      <p class="blog-date"><time datetime="{p['date']}">{nice_date(p['date'])}</time></p>
+      <h2><a href="blog/{p['slug']}.html">{p['title']}</a></h2>
+      <p>{p['excerpt']}</p>
+      <a class="text-link-dark" href="blog/{p['slug']}.html">Read the article <span aria-hidden="true">&rarr;</span></a>
+    </article>''' for p in POSTS)
+    index_body = f'''
+<section class="hero blog-hero">
+  <div class="wrap blog-wrap">
+    <p class="eyebrow">Blog</p>
+    <div class="eyebrow-rule"></div>
+    <h1>Operations, systems and tech <span class="nw">for coaching businesses</span></h1>
+  </div>
+</section>
+<section class="blog-list">
+  <div class="wrap blog-wrap">
+{cards}
+  </div>
+</section>
+'''
+    index_ld = ld([
+        {"@type": "WebPage", "@id": blog_url + "#webpage", "url": blog_url, "name": BLOG_TITLE, "description": BLOG_DESC, "inLanguage": "en-AU", "isPartOf": website},
+        {"@type": "Blog", "@id": blog_url + "#blog", "url": blog_url, "name": "Romy Mueller blog", "description": BLOG_DESC, "inLanguage": "en-AU",
+         "publisher": {"@id": SITE + "#organization"}, "author": {"@id": SITE + "#romy"},
+         "blogPost": [{"@type": "BlogPosting", "headline": p["title"], "url": blog_url + "/" + p["slug"], "datePublished": p["date"]} for p in POSTS]},
+        {"@type": "BreadcrumbList", "itemListElement": [
+            {"@type": "ListItem", "position": 1, "name": "Home", "item": SITE},
+            {"@type": "ListItem", "position": 2, "name": "Blog", "item": blog_url}]}])
+    yield "blog/index.html", head("blog/index.html", BLOG_TITLE, BLOG_DESC, blog_url, index_ld) + nav("blog/index.html") + "<main>" + index_body + "</main>" + FOOTER
+    for p in POSTS:
+        url = blog_url + "/" + p["slug"]
+        title_tag = p.get("seo_title") or p["title"]
+        tags = p.get("tags") or []
+        post_ld = ld([
+            {"@type": "WebPage", "@id": url + "#webpage", "url": url, "name": title_tag, "description": p["meta_description"], "inLanguage": "en-AU", "isPartOf": website},
+            {"@type": "BlogPosting", "@id": url + "#article", "headline": p["title"], "description": p["meta_description"], "url": url, "mainEntityOfPage": url,
+             "datePublished": p["date"], "dateModified": p["updated"], "author": {"@id": SITE + "#romy"}, "publisher": {"@id": SITE + "#organization"},
+             "isPartOf": {"@id": blog_url + "#blog"}, "inLanguage": "en-AU", "image": SITE + "assets/og-image.png",
+             **({"keywords": ", ".join(tags)} if tags else {})},
+            {"@type": "BreadcrumbList", "itemListElement": [
+                {"@type": "ListItem", "position": 1, "name": "Home", "item": SITE},
+                {"@type": "ListItem", "position": 2, "name": "Blog", "item": blog_url},
+                {"@type": "ListItem", "position": 3, "name": p["title"], "item": url}]}])
+        extra = f'<meta property="article:published_time" content="{p["date"]}">\n<meta property="article:modified_time" content="{p["updated"]}">\n<meta property="article:author" content="Romy Mueller">'
+        body = f'''
+<section class="hero blog-hero">
+  <div class="wrap blog-wrap">
+    <p class="eyebrow"><a href="blog/index.html">Blog</a></p>
+    <div class="eyebrow-rule"></div>
+    <h1>{p['title']}</h1>
+    <p class="post-meta">Romy Mueller &middot; <time datetime="{p['date']}">{nice_date(p['date'])}</time></p>
+  </div>
+</section>
+<article class="post-body">
+  <div class="wrap blog-wrap prose">
+{p['html']}
+  </div>
+</article>
+'''
+        yield f"blog/{p['slug']}.html", head(f"blog/{p['slug']}.html", title_tag, p["meta_description"], url, post_ld, "article", extra) + nav(f"blog/{p['slug']}.html") + "<main>" + body + "</main>" + FOOTER
+
+def relink_subfolder(html):
+    """Draft preview only: pages written into draft/blog/ resolve their relative links one level up."""
+    return re.sub(r'(href|src)="(?!https?:|mailto:|#|/|data:)([^"]+)"', lambda m: f'{m.group(1)}="../{m.group(2)}"', html)
+
+def update_sitemap():
+    import datetime
+    path = os.path.join(OUT, "sitemap.xml")
+    lines = [l for l in open(path).read().splitlines() if "romymofficial.com/blog" not in l]
+    if POSTS:
+        newest = max(p["updated"] for p in POSTS)
+        add = [f'  <url><loc>{SITE}blog</loc><lastmod>{newest}</lastmod><changefreq>weekly</changefreq><priority>0.7</priority></url>']
+        add += [f'  <url><loc>{SITE}blog/{p["slug"]}</loc><lastmod>{p["updated"]}</lastmod><changefreq>monthly</changefreq><priority>0.6</priority></url>' for p in POSTS]
+        i = lines.index("</urlset>"); lines[i:i] = add
+    open(path, "w").write("\n".join(lines) + "\n")
+
 def build():
     for fn in PAGE_META:
         if LIVE and fn not in LIVE_PAGES: continue
@@ -194,7 +309,15 @@ def build():
         if LIVE: out = clean_links(out)
         open(os.path.join(OUT, fn), "w").write(out)
         print("built", os.path.join(os.path.basename(OUT), fn))
+    if POSTS:
+        os.makedirs(os.path.join(OUT, "blog"), exist_ok=True)
+        for rel, out in blog_pages():
+            out = out.replace("{{DISCOVERY}}", DISCOVERY).replace("{{STRATEGY}}", STRATEGY)
+            out = clean_links(out) if LIVE else relink_subfolder(out)
+            open(os.path.join(OUT, rel), "w").write(out)
+            print("built", os.path.join(os.path.basename(OUT), rel))
     if LIVE:
+        update_sitemap()
         import shutil
         shutil.copy(os.path.join(ROOT, "site.css"), os.path.join(OUT, "site.css"))
         shutil.copy(os.path.join(ROOT, "site.js"), os.path.join(OUT, "site.js"))

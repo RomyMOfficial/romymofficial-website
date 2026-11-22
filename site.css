@@ -1089,3 +1089,43 @@ h2.sec-label { font-weight: 600; }
   .tools-pick { padding-top: 64px; }
   .tools-pick-card { padding: 40px 24px; }
 }
+
+/* Blog */
+.blog-wrap { max-width: 856px; }
+.blog-hero { padding: 88px 0 80px; }
+.blog-hero .wrap.blog-wrap { display: block; }
+.blog-hero .eyebrow a { color: inherit; }
+.blog-hero h1 { font-size: clamp(32px, 3.6vw, 52px); }
+.blog-hero .post-meta { margin-top: 24px; font-size: 14px; letter-spacing: 0.04em; color: #c3dbd8; }
+.blog-list { background: var(--cream); padding: 88px 0 104px; }
+.blog-card { padding: 40px 0; border-top: 1px solid var(--steel); }
+.blog-card:last-child { border-bottom: 1px solid var(--steel); }
+.blog-date { font-size: 13px; letter-spacing: 0.08em; text-transform: uppercase; color: #5a6b6d; }
+.blog-card h2 { margin-top: 10px; font-family: var(--serif); font-weight: 400; font-size: clamp(24px, 2.4vw, 32px); line-height: 1.2; letter-spacing: -0.01em; color: var(--teal); text-wrap: balance; }
+.blog-card h2 a:hover { color: var(--forest); }
+.blog-card p { margin-top: 14px; font-size: 17px; }
+.blog-card .text-link-dark { margin-top: 20px; }
+.post-body { background: var(--cream); padding: 80px 0 104px; }
+.prose { font-size: 17px; line-height: 1.75; }
+.prose > * + * { margin-top: 20px; }
+.prose h2 { margin-top: 56px; font-family: var(--serif); font-weight: 400; font-size: clamp(26px, 2.6vw, 34px); line-height: 1.2; letter-spacing: -0.01em; color: var(--teal); text-wrap: balance; }
+.prose h3 { margin-top: 36px; font-family: var(--serif); font-weight: 500; font-size: clamp(20px, 1.9vw, 24px); line-height: 1.3; color: var(--teal); }
+.prose h2 + *, .prose h3 + * { margin-top: 14px; }
+.prose a { color: var(--teal); text-decoration: underline; text-decoration-color: var(--gold); text-underline-offset: 3px; }
+.prose a:hover { color: var(--forest); }
+.prose strong { font-weight: 600; color: var(--ink); }
+.prose ul, .prose ol { padding-left: 1.4em; }
+.prose li + li { margin-top: 8px; }
+.prose blockquote { padding: 4px 0 4px 24px; border-left: 3px solid var(--gold); font-family: var(--serif); font-size: 20px; line-height: 1.5; color: var(--teal); }
+.prose table { width: 100%; border-collapse: collapse; font-size: 15px; display: block; overflow-x: auto; }
+.prose th, .prose td { padding: 12px 14px; border-bottom: 1px solid var(--line); text-align: left; vertical-align: top; }
+.prose th { font-weight: 600; color: var(--teal); border-bottom: 2px solid var(--teal); }
+.prose img { max-width: 100%; height: auto; display: block; }
+.prose hr { border: 0; border-top: 1px solid var(--steel); margin: 48px 0; }
+@media (max-width: 600px) {
+  .blog-hero { padding: 64px 0 56px; }
+  .blog-list { padding: 56px 0 72px; }
+  .blog-card { padding: 32px 0; }
+  .post-body { padding: 56px 0 72px; }
+  .prose { font-size: 16px; }
+}
